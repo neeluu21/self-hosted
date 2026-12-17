@@ -1,0 +1,25 @@
+
+name: Self Hosted Runner Test
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Check Ubuntu
+        run: |
+          whoami
+          hostname
+          pwd
+          uname -a
+
+      - name: Docker Version
+        run: docker --version
