@@ -1,25 +1,34 @@
-
-name: Self Hosted Runner Test
+name: Deploy Website
 
 on:
   push:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  deploy:
     runs-on: self-hosted
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check Ubuntu
+      - name: Check Website Files
         run: |
-          whoami
-          hostname
-          pwd
-          uname -a
+          test -f index.html
+          ls -la
 
-      - name: Docker Version
-        run: docker --version
+      - name: Deploy Website to Nginx
+        run: |
+          sudo /usr/bin/rsync -av --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            ./ /var/www/html/
+
+      - name: Restart and Verify Nginx
+        run: |
+          sudo /usr/bin/systemctl restart nginx
+          sudo /usr/bin/systemctl is-active nginx
